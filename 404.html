@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Trackie has moved</title>
+  <meta name="theme-color" content="#0d1b2a">
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0d1b2a; color: #e0e1dd;
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 24px; box-sizing: border-box; }
+    main { max-width: 360px; text-align: center; }
+    h1 { font-size: 24px; margin: 0 0 8px; }
+    p, li { color: #b7c1cf; }
+    ol { text-align: left; padding-left: 22px; }
+    a, button { display: block; width: 100%; box-sizing: border-box; margin: 10px 0; padding: 14px; border-radius: 14px; border: 0;
+      font: inherit; font-weight: 700; text-decoration: none; background: #e0e1dd; color: #0d1b2a; cursor: pointer; }
+    .ghost { background: #1b263b; color: #e0e1dd; }
+    #ios { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Trackie has moved</h1>
+    <p id="msg">Taking you to <b>enjelz.github.io/trackie</b>…</p>
+    <a id="go" href="https://enjelz.github.io/trackie/">Open Trackie</a>
+    <div id="ios">
+      <p>Trackie on your home screen keeps its entries inside this old copy, so bring them along:</p>
+      <ol>
+        <li>Tap <b>Save my entries</b> and save the file to Files.</li>
+        <li>Open <b>enjelz.github.io/trackie</b> in Safari and add it to your home screen.</li>
+        <li>In the new Trackie, go to <b>More → Backup &amp; restore → Restore from backup</b>.</li>
+        <li>Remove this old Trackie from your home screen.</li>
+      </ol>
+      <button id="save">Save my entries</button>
+      <button id="copy" class="ghost">Copy the new link</button>
+    </div>
+  </main>
+  <script>
+    // The old address of Trackie. Everyone is sent to the new one; installed iPhone copies first
+    // get a chance to save their entries, because iPhone keeps them inside each home-screen copy.
+    var NEW = 'https://enjelz.github.io/trackie/';
+    var data = null;
+    try { data = localStorage.getItem('budget-tracker-v1'); } catch (e) {}
+    var iosApp = navigator.standalone === true;
+    if (iosApp && data) {
+      document.getElementById('msg').textContent = 'Trackie now lives at enjelz.github.io/trackie.';
+      document.getElementById('go').style.display = 'none';
+      document.getElementById('ios').style.display = 'block';
+      document.getElementById('save').onclick = function () {
+        var state = JSON.parse(data);
+        var json = JSON.stringify(Object.assign({ app: 'budget-tracker', exportedAt: new Date().toISOString() }, state), null, 2);
+        var name = 'trackie-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+        var file = new File([json], name, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: name }).catch(function () {}); return; }
+        var a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      };
+      document.getElementById('copy').onclick = function () {
+        navigator.clipboard.writeText(NEW).then(function () { document.getElementById('copy').textContent = 'Link copied'; }, function () { prompt('Copy this link', NEW); });
+      };
+    } else {
+      location.replace(NEW + location.search + location.hash);
+    }
+  </script>
+</body>
+</html>
